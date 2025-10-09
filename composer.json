@@ -1,0 +1,25 @@
+{
+    "name": "figarts/skeleton-plugin",
+    "description": "A premium modern WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects",
+    "type": "wordpress-plugin",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Figarts",
+            "email": "dev@figarts.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Figarts\\Skeleton\\": "app/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
