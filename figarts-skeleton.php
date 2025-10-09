@@ -1,14 +1,14 @@
 <?php
 /**
- * Plugin Name: My Company Plugin
+ * Plugin Name: Figarts Skeleton
  * Plugin URI: https://figarts.com
  * Description: A premium modern WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects.
  * Version: 1.0.0
- * Author: John Doe
+ * Author: Figarts
  * Author URI: https://figarts.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: my-company-plugin
+ * Text Domain: figarts-skeleton
  * Domain Path: /languages
  * Requires at least: 5.0
  * Tested up to: 6.4
@@ -32,4 +32,5 @@ define('FIGARTS_SKELETON_PLUGIN_BASENAME', plugin_basename(__FILE__));
 require_once FIGARTS_SKELETON_PLUGIN_DIR . 'bootstrap/autoloader.php';
 
 // Bootstrap the application
-Figarts\Skeleton\Application::boot();
+$app = \Figarts\Skeleton\Application::getInstance();
+$app->bootstrap();

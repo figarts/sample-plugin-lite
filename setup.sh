@@ -48,6 +48,7 @@ fi
 # Update namespace in all PHP files
 find . -name "*.php" -type f -exec sed -i.bak "s/namespace Figarts\\\\Skeleton/namespace $NAMESPACE/g" {} \;
 find . -name "*.php" -type f -exec sed -i.bak "s/use Figarts\\\\Skeleton/use $NAMESPACE/g" {} \;
+find . -name "*.php" -type f -exec sed -i.bak "s/\\\\Figarts\\\\Skeleton\\\\Application/\\\\$NAMESPACE\\\\Application/g" {} \;
 find . -name "*.php" -type f -exec sed -i.bak "s/\\\\Figarts\\\\Skeleton/\\\\$NAMESPACE/g" {} \;
 
 # Remove backup files
