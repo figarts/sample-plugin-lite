@@ -88,10 +88,8 @@ class Application
     {
         $providers = [
             \Figarts\Skeleton\Providers\ConfigServiceProvider::class,
-            \Figarts\Skeleton\Providers\RouteServiceProvider::class,
-            \Figarts\Skeleton\Providers\ViewServiceProvider::class,
             \Figarts\Skeleton\Providers\DatabaseServiceProvider::class,
-            \Figarts\Skeleton\Providers\MiddlewareServiceProvider::class,
+            \Figarts\Skeleton\Providers\WordPressServiceProvider::class,
         ];
 
         foreach ($providers as $provider) {

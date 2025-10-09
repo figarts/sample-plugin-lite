@@ -3,15 +3,15 @@
 namespace Figarts\Skeleton\Facades;
 
 /**
- * Route Facade
+ * Assets Facade
  */
-class Route extends Facade
+class Assets extends Facade
 {
     /**
      * Get the registered name of the component
      */
     protected static function getFacadeAccessor()
     {
-        return 'router';
+        return 'assets';
     }
 }

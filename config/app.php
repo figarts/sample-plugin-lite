@@ -11,15 +11,17 @@ return [
     'namespace' => 'Figarts\\Skeleton',
     'providers' => [
         \Figarts\Skeleton\Providers\ConfigServiceProvider::class,
-        \Figarts\Skeleton\Providers\RouteServiceProvider::class,
-        \Figarts\Skeleton\Providers\ViewServiceProvider::class,
         \Figarts\Skeleton\Providers\DatabaseServiceProvider::class,
-        \Figarts\Skeleton\Providers\MiddlewareServiceProvider::class,
+        \Figarts\Skeleton\Providers\WordPressServiceProvider::class,
     ],
     'aliases' => [
         'App' => \Figarts\Skeleton\Facades\App::class,
         'Config' => \Figarts\Skeleton\Facades\Config::class,
-        'Route' => \Figarts\Skeleton\Facades\Route::class,
         'DB' => \Figarts\Skeleton\Facades\DB::class,
+        'Hooks' => \Figarts\Skeleton\Facades\Hooks::class,
+        'PostTypes' => \Figarts\Skeleton\Facades\PostTypes::class,
+        'Taxonomies' => \Figarts\Skeleton\Facades\Taxonomies::class,
+        'MetaBoxes' => \Figarts\Skeleton\Facades\MetaBoxes::class,
+        'Assets' => \Figarts\Skeleton\Facades\Assets::class,
     ],
 ];

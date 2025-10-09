@@ -1,15 +1,17 @@
 # Figarts Skeleton Plugin
 
-A premium modern WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects.
+A premium modern WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects. Designed to be WordPress-native while providing familiar patterns for Laravel developers.
 
 ## Features
 
 - **Laravel-like Architecture**: Familiar structure for Laravel developers
 - **Service Container**: Dependency injection and service management
-- **Routing System**: RESTful routing with parameter support
+- **WordPress-Native**: Built around WordPress hooks, post types, and taxonomies
 - **Database Layer**: Query builder and Eloquent-like models
-- **Migration System**: Database schema management
-- **Middleware Support**: Request/response middleware
+- **Hook Management**: Clean WordPress hook registration
+- **Post Types & Taxonomies**: Easy custom post type and taxonomy registration
+- **Meta Boxes**: Simple meta box management
+- **Asset Management**: Script and style enqueueing
 - **Configuration Management**: Centralized configuration
 - **Facades**: Laravel-style facades for easy access
 
@@ -28,14 +30,28 @@ A premium modern WordPress skeleton plugin with Laravel-inspired architecture fo
 $app = \Figarts\Skeleton\Application::getInstance();
 
 // Use facades
-use Figarts\Skeleton\Facades\Route;
+use Figarts\Skeleton\Facades\Hooks;
+use Figarts\Skeleton\Facades\PostTypes;
 use Figarts\Skeleton\Facades\DB;
 
-// Define routes
-Route::get('/api/users', function($request) {
-    $users = DB::table('users')->get();
-    return \Figarts\Skeleton\Http\Response::json($users);
+// WordPress hooks
+Hooks::action('wp_head', function() {
+    echo '<!-- Custom head content -->';
 });
+
+Hooks::filter('the_title', function($title) {
+    return $title . ' [Enhanced]';
+});
+
+// Custom post types
+PostTypes::register('product', [
+    'labels' => ['name' => 'Products'],
+    'public' => true,
+    'supports' => ['title', 'editor', 'thumbnail'],
+]);
+
+// Database queries
+$users = DB::table('users')->where('status', 'active')->get();
 ```
 
 ### Creating Models
@@ -74,47 +90,50 @@ $user->name = 'New Name';
 $user->save();
 ```
 
-### Migrations
+### WordPress Hooks
 
 ```php
-use Figarts\Skeleton\Database\Migrations\Migration;
-use Figarts\Skeleton\Database\Migrations\Schema;
+use Figarts\Skeleton\Facades\Hooks;
 
-class CreateUsersTable extends Migration
-{
-    public function up()
-    {
-        $this->createTable('users', function (Schema $schema) {
-            $schema->id()
-                   ->string('name')
-                   ->string('email')->unique()
-                   ->timestamps();
-        });
-    }
-    
-    public function down()
-    {
-        $this->dropTable('users');
-    }
-}
+// Actions
+Hooks::action('wp_head', function() {
+    echo '<meta name="custom" content="value">';
+});
+
+// Filters
+Hooks::filter('the_content', function($content) {
+    return $content . '<p>Custom content added!</p>';
+});
+
+// AJAX handlers
+Hooks::ajax('get_data', function() {
+    wp_send_json_success(['data' => 'value']);
+}, true); // nopriv = true
+
+// Shortcodes
+Hooks::shortcode('my_shortcode', function($atts) {
+    return '<div>Shortcode output</div>';
+});
 ```
 
-### Controllers
+### Custom Post Types & Taxonomies
 
 ```php
-namespace YourNamespace\Http\Controllers;
+use Figarts\Skeleton\Facades\PostTypes;
+use Figarts\Skeleton\Facades\Taxonomies;
 
-use Figarts\Skeleton\Http\Controllers\Controller;
-use Figarts\Skeleton\Http\Request;
+// Register post type
+PostTypes::register('product', [
+    'labels' => ['name' => 'Products'],
+    'public' => true,
+    'supports' => ['title', 'editor', 'thumbnail'],
+]);
 
-class UserController extends Controller
-{
-    public function index(Request $request)
-    {
-        $users = User::all();
-        return $this->json(['users' => $users]);
-    }
-}
+// Register taxonomy
+Taxonomies::register('product_category', 'product', [
+    'labels' => ['name' => 'Categories'],
+    'hierarchical' => true,
+]);
 ```
 
 ## Directory Structure
@@ -126,15 +145,13 @@ figarts-skeleton/
 │   ├── Container/
 │   ├── Database/
 │   ├── Facades/
-│   ├── Http/
 │   ├── Models/
 │   ├── Providers/
-│   └── Routing/
+│   └── Services/
 ├── config/
-├── database/
-│   └── migrations/
-├── routes/
-│   └── web.php
+├── examples/
+│   ├── basic-usage.php
+│   └── advanced-usage.php
 └── figarts-skeleton.php
 ```
 
@@ -150,9 +167,8 @@ Configuration files are stored in the `config/` directory:
 The plugin includes several service providers:
 
 - `ConfigServiceProvider` - Configuration management
-- `RouteServiceProvider` - Route registration
 - `DatabaseServiceProvider` - Database services
-- `MiddlewareServiceProvider` - Middleware management
+- `WordPressServiceProvider` - WordPress-specific services
 
 ## Facades
 
@@ -160,28 +176,25 @@ Available facades:
 
 - `App` - Application instance
 - `Config` - Configuration access
-- `Route` - Route registration
 - `DB` - Database access
+- `Hooks` - WordPress hooks management
+- `PostTypes` - Custom post type registration
+- `Taxonomies` - Custom taxonomy registration
+- `MetaBoxes` - Meta box management
+- `Assets` - Script and style enqueueing
 
-## Middleware
+## WordPress Integration
 
-Create middleware by extending the base `Middleware` class:
+The plugin is designed to work seamlessly with WordPress:
 
-```php
-use Figarts\Skeleton\Http\Middleware\Middleware;
-
-class AuthMiddleware extends Middleware
-{
-    public function handle(Request $request, $next)
-    {
-        if (!is_user_logged_in()) {
-            return new Response('Unauthorized', 401);
-        }
-        
-        return $this->next($request, $next);
-    }
-}
-```
+- **Hooks**: Clean registration of WordPress actions and filters
+- **Post Types**: Easy custom post type registration
+- **Taxonomies**: Simple taxonomy management
+- **Meta Boxes**: Custom meta box registration
+- **Assets**: Script and style enqueueing
+- **AJAX**: AJAX handler registration
+- **Shortcodes**: Shortcode registration
+- **Admin Menus**: Admin menu and page registration
 
 ## License
 
