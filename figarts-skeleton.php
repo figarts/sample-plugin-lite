@@ -32,5 +32,4 @@ define('FIGARTS_SKELETON_PLUGIN_BASENAME', plugin_basename(__FILE__));
 require_once FIGARTS_SKELETON_PLUGIN_DIR . 'bootstrap/autoloader.php';
 
 // Bootstrap the application
-$app = \Figarts\Skeleton\Application::getInstance();
-$app->bootstrap();
+$app = \Figarts\Skeleton\Application::boot();
