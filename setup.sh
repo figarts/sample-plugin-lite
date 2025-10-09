@@ -40,9 +40,12 @@ fi
 
 # Update constants in main plugin file
 if [ -f "figarts-skeleton.php" ]; then
+    echo "Updating constants: FIGARTS_SKELETON_ -> ${CONSTANT_PREFIX}_"
     sed -i.bak "s/FIGARTS_SKELETON_/$CONSTANT_PREFIX_/g" figarts-skeleton.php
     sed -i.bak "s/figarts-skeleton/$PLUGIN_SLUG/g" figarts-skeleton.php
-    rm figarts-skeleton.php.bak
+    rm -f figarts-skeleton.php.bak
+    echo "Constants updated. Checking result:"
+    grep "^define" figarts-skeleton.php | head -2
 fi
 
 # Update namespace in all PHP files
