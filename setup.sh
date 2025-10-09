@@ -79,7 +79,7 @@ fi
 if [ -f "composer.json" ]; then
     sed -i.bak "s/\"name\": \"figarts\/skeleton-plugin\"/\"name\": \"$PLUGIN_SLUG\/plugin\"/g" composer.json
     sed -i.bak "s/\"description\": \"A premium modern WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects.\"/\"description\": \"$PLUGIN_NAME\"/g" composer.json
-    sed -i.bak "s/\"authors\": \[/\"authors\": [\n        {\n            \"name\": \"$AUTHOR_NAME\",\n            \"email\": \"$AUTHOR_EMAIL\"\n        }/g" composer.json
+    sed -i.bak "s/\"authors\": \[/\"authors\": [\n        {\n            \"name\": \"$AUTHOR_NAME\",\n            \"email\": \"$AUTHOR_EMAIL\"\n        },/g" composer.json
     sed -i.bak "s/\"Figarts\\\\\\\\Skeleton\\\\\\\\\": \"app\/\"/\"$NAMESPACE\\\\\\\\\": \"app\/\"/g" composer.json
     rm composer.json.bak
 fi
@@ -96,6 +96,15 @@ find . -name "*.json" -type f -exec sed -i.bak "s/figarts-skeleton/$PLUGIN_SLUG/
 
 # Remove backup files
 find . -name "*.bak" -type f -delete
+
+# Run composer install
+echo -e "\n${BLUE}📦 Running composer install...${NC}"
+if command -v composer &> /dev/null; then
+    composer install --no-dev --optimize-autoloader
+    echo -e "${GREEN}✅ Composer dependencies installed${NC}"
+else
+    echo -e "${YELLOW}⚠️  Composer not found. Please run 'composer install' manually.${NC}"
+fi
 
 echo -e "\n${GREEN}✅ Setup complete!${NC}"
 echo -e "\n${YELLOW}📋 Summary:${NC}"
