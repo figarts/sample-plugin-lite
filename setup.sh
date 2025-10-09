@@ -48,6 +48,10 @@ if [ -f "figarts-skeleton.php" ]; then
     grep "^define" figarts-skeleton.php | head -2
 fi
 
+# Update constant references in all PHP files
+echo "Updating constant references throughout the project..."
+find . -name "*.php" -type f -exec sed -i.bak "s/FIGARTS_SKELETON_/${CONSTANT_PREFIX}_/g" {} \;
+
 # Update namespace in all PHP files
 find . -name "*.php" -type f -exec sed -i.bak "s/namespace Figarts\\\\Skeleton/namespace $NAMESPACE/g" {} \;
 find . -name "*.php" -type f -exec sed -i.bak "s/use Figarts\\\\Skeleton/use $NAMESPACE/g" {} \;
