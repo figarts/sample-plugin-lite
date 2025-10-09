@@ -1,19 +1,13 @@
-# Figarts Skeleton Plugin
+# Figarts Skeleton Plugin - Lite Version
 
-A premium modern WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects. Designed to be WordPress-native while providing familiar patterns for Laravel developers.
+A minimal WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects. This is the **lite version** with only essential components.
 
 ## Features
 
 - **Laravel-like Architecture**: Familiar structure for Laravel developers
 - **Service Container**: Dependency injection and service management
-- **WordPress-Native**: Built around WordPress hooks, post types, and taxonomies
-- **Database Layer**: Query builder and Eloquent-like models
-- **Hook Management**: Clean WordPress hook registration
-- **Post Types & Taxonomies**: Easy custom post type and taxonomy registration
-- **Meta Boxes**: Simple meta box management
-- **Asset Management**: Script and style enqueueing
-- **Configuration Management**: Centralized configuration
-- **Facades**: Laravel-style facades for easy access
+- **Minimal Footprint**: Only essential components included
+- **Easy to Extend**: Add your own services and providers
 
 ## Installation
 
@@ -29,111 +23,67 @@ A premium modern WordPress skeleton plugin with Laravel-inspired architecture fo
 // Access the application
 $app = \Figarts\Skeleton\Application::getInstance();
 
-// Use facades
-use Figarts\Skeleton\Facades\Hooks;
-use Figarts\Skeleton\Facades\PostTypes;
-use Figarts\Skeleton\Facades\DB;
-
-// WordPress hooks
-Hooks::action('wp_head', function() {
-    echo '<!-- Custom head content -->';
+// Register a service
+$app->getContainer()->singleton('my_service', function() {
+    return new MyService();
 });
 
-Hooks::filter('the_title', function($title) {
-    return $title . ' [Enhanced]';
-});
-
-// Custom post types
-PostTypes::register('product', [
-    'labels' => ['name' => 'Products'],
-    'public' => true,
-    'supports' => ['title', 'editor', 'thumbnail'],
-]);
-
-// Database queries
-$users = DB::table('users')->where('status', 'active')->get();
+// Use a service
+$myService = $app->make('my_service');
 ```
 
-### Creating Models
+### Creating a Service
 
 ```php
-namespace YourNamespace\Models;
+namespace YourNamespace\Services;
 
-use Figarts\Skeleton\Database\Model;
-
-class User extends Model
+class MyService
 {
-    protected $table = 'users';
-    protected $fillable = ['name', 'email', 'password'];
-    
-    public function posts()
+    public function doSomething()
     {
-        return $this->hasMany(Post::class);
+        return 'Hello from MyService!';
     }
 }
 ```
 
-### Database Queries
+### Creating a Service Provider
 
 ```php
-use Figarts\Skeleton\Facades\DB;
+namespace YourNamespace\Providers;
 
-// Query builder
-$users = DB::table('users')
-    ->where('active', 1)
-    ->orderBy('name')
-    ->get();
+use YourNamespace\Services\MyService;
 
-// Using models
-$user = User::find(1);
-$user->name = 'New Name';
-$user->save();
+class MyServiceProvider extends ServiceProvider
+{
+    public function register()
+    {
+        $this->app->getContainer()->singleton('my_service', function ($app) {
+            return new MyService();
+        });
+    }
+
+    public function boot()
+    {
+        // Bootstrap your service
+    }
+}
 ```
 
-### WordPress Hooks
+### Registering Service Providers
+
+Add your service providers to `app/Application.php`:
 
 ```php
-use Figarts\Skeleton\Facades\Hooks;
+protected function registerCoreServiceProviders()
+{
+    $providers = [
+        \YourNamespace\Providers\MyServiceProvider::class,
+    ];
 
-// Actions
-Hooks::action('wp_head', function() {
-    echo '<meta name="custom" content="value">';
-});
-
-// Filters
-Hooks::filter('the_content', function($content) {
-    return $content . '<p>Custom content added!</p>';
-});
-
-// AJAX handlers
-Hooks::ajax('get_data', function() {
-    wp_send_json_success(['data' => 'value']);
-}, true); // nopriv = true
-
-// Shortcodes
-Hooks::shortcode('my_shortcode', function($atts) {
-    return '<div>Shortcode output</div>';
-});
-```
-
-### Custom Post Types & Taxonomies
-
-```php
-use Figarts\Skeleton\Facades\PostTypes;
-use Figarts\Skeleton\Facades\Taxonomies;
-
-// Register post type
-PostTypes::register('product', [
-    'labels' => ['name' => 'Products'],
-    'public' => true,
-    'supports' => ['title', 'editor', 'thumbnail'],
-]);
-
-// Register taxonomy
-Taxonomies::register('product_category', 'product', [
-    'labels' => ['name' => 'Categories'],
-    'hierarchical' => true,
-]);
+    foreach ($providers as $provider) {
+        $this->register($provider);
+    }
+}
 ```
 
 ## Directory Structure
@@ -143,15 +93,18 @@ figarts-skeleton/
 ├── app/
 │   ├── Application.php
 │   ├── Container/
-│   ├── Database/
+│   │   └── Container.php
 │   ├── Facades/
-│   ├── Models/
+│   │   ├── App.php
+│   │   └── Facade.php
 │   ├── Providers/
-│   └── Services/
+│   │   └── ServiceProvider.php
+│   └── Exceptions/
+│       └── Handler.php
 ├── config/
-├── examples/
-│   ├── basic-usage.php
-│   └── advanced-usage.php
+│   └── app.php
+├── bootstrap/
+│   └── autoloader.php
 └── figarts-skeleton.php
 ```
 
@@ -160,41 +113,68 @@ figarts-skeleton/
 Configuration files are stored in the `config/` directory:
 
 - `app.php` - Application configuration
-- `database.php` - Database configuration
 
 ## Service Providers
 
-The plugin includes several service providers:
+The lite version includes no service providers by default. Add your own:
 
-- `ConfigServiceProvider` - Configuration management
-- `DatabaseServiceProvider` - Database services
-- `WordPressServiceProvider` - WordPress-specific services
+```php
+// In app/Application.php
+$providers = [
+    \YourNamespace\Providers\MyServiceProvider::class,
+];
+```
 
 ## Facades
 
 Available facades:
 
 - `App` - Application instance
-- `Config` - Configuration access
-- `DB` - Database access
-- `Hooks` - WordPress hooks management
-- `PostTypes` - Custom post type registration
-- `Taxonomies` - Custom taxonomy registration
-- `MetaBoxes` - Meta box management
-- `Assets` - Script and style enqueueing
 
-## WordPress Integration
+## Examples
 
-The plugin is designed to work seamlessly with WordPress:
+### Simple Hook Registration
 
-- **Hooks**: Clean registration of WordPress actions and filters
-- **Post Types**: Easy custom post type registration
-- **Taxonomies**: Simple taxonomy management
-- **Meta Boxes**: Custom meta box registration
-- **Assets**: Script and style enqueueing
-- **AJAX**: AJAX handler registration
-- **Shortcodes**: Shortcode registration
-- **Admin Menus**: Admin menu and page registration
+```php
+// In your service provider
+public function boot()
+{
+    add_action('wp_head', function() {
+        echo '<!-- Custom head content -->';
+    });
+}
+```
+
+### Custom Post Type
+
+```php
+// In your service provider
+public function boot()
+{
+    add_action('init', function() {
+        register_post_type('product', [
+            'labels' => ['name' => 'Products'],
+            'public' => true,
+            'supports' => ['title', 'editor'],
+        ]);
+    });
+}
+```
+
+## Setup Script
+
+Use the included setup script to customize the skeleton:
+
+```bash
+./setup.sh
+```
+
+This will prompt you for:
+- Plugin name
+- Plugin slug
+- Namespace
+- Constant prefix
+- Author information
 
 ## License
 

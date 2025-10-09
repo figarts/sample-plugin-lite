@@ -87,9 +87,7 @@ class Application
     protected function registerCoreServiceProviders()
     {
         $providers = [
-            \Figarts\Skeleton\Providers\ConfigServiceProvider::class,
-            \Figarts\Skeleton\Providers\DatabaseServiceProvider::class,
-            \Figarts\Skeleton\Providers\WordPressServiceProvider::class,
+            // Add your service providers here
         ];
 
         foreach ($providers as $provider) {
