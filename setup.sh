@@ -34,7 +34,7 @@ if [ -f "figarts-skeleton.php" ]; then
     sed -i.bak "s/Plugin Name: Figarts Skeleton/Plugin Name: $PLUGIN_NAME/g" figarts-skeleton.php
     sed -i.bak "s/Text Domain: figarts-skeleton/Text Domain: $PLUGIN_SLUG/g" figarts-skeleton.php
     sed -i.bak "s/Author: Figarts/Author: $AUTHOR_NAME/g" figarts-skeleton.php
-    sed -i.bak "s/Author URI: https:\/\/figarts.com/Author URI: $AUTHOR_URL/g" figarts-skeleton.php
+    sed -i.bak "s|Author URI: https://figarts.com|Author URI: $AUTHOR_URL|g" figarts-skeleton.php
     rm figarts-skeleton.php.bak
 fi
 
