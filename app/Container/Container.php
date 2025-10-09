@@ -1,6 +1,6 @@
 <?php
 
-namespace Figarts\Skeleton\Container;
+namespace MyTest\MyPlugin\Container;
 
 use ReflectionClass;
 use ReflectionParameter;

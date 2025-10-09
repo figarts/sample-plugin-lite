@@ -1,6 +1,6 @@
 <?php
 
-namespace Figarts\Skeleton\Facades;
+namespace MyTest\MyPlugin\Facades;
 
 /**
  * Application Facade

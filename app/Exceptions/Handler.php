@@ -1,8 +1,8 @@
 <?php
 
-namespace Figarts\Skeleton\Exceptions;
+namespace MyTest\MyPlugin\Exceptions;
 
-use Figarts\Skeleton\Http\Response;
+use MyTest\MyPlugin\Http\Response;
 
 /**
  * Exception Handler

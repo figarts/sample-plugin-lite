@@ -1,14 +1,14 @@
 <?php
 /**
- * Plugin Name: Figarts Skeleton
+ * Plugin Name: My Company Plugin
  * Plugin URI: https://figarts.com
  * Description: A premium modern WordPress skeleton plugin with Laravel-inspired architecture for Figarts projects.
  * Version: 1.0.0
- * Author: Figarts
+ * Author: John Doe
  * Author URI: https://figarts.com
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: figarts-skeleton
+ * Text Domain: my-company-plugin
  * Domain Path: /languages
  * Requires at least: 5.0
  * Tested up to: 6.4

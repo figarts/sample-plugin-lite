@@ -1,8 +1,8 @@
 <?php
 
-namespace Figarts\Skeleton\Providers;
+namespace MyTest\MyPlugin\Providers;
 
-use Figarts\Skeleton\Application;
+use MyTest\MyPlugin\Application;
 
 /**
  * Base Service Provider

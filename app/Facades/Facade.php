@@ -1,8 +1,8 @@
 <?php
 
-namespace Figarts\Skeleton\Facades;
+namespace MyTest\MyPlugin\Facades;
 
-use Figarts\Skeleton\Application;
+use MyTest\MyPlugin\Application;
 
 /**
  * Base Facade Class
