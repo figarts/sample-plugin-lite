@@ -28,3 +28,7 @@ debug.log
 # Temporary files
 *.tmp
 *.temp
+
+# PHPCS
+.phpcs-cache
+phpcs.xml

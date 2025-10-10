@@ -176,6 +176,75 @@ This will prompt you for:
 - Constant prefix
 - Author information
 
+## Code Standards
+
+This skeleton includes PHP_CodeSniffer (PHPCS) with WordPress Coding Standards for maintaining code quality.
+
+### Installation
+
+Install PHPCS and WordPress standards via Composer:
+
+```bash
+composer install --dev
+```
+
+### Running PHPCS
+
+Check your code against WordPress standards:
+
+```bash
+# Using Composer scripts
+composer run lint
+
+# Or directly
+./vendor/bin/phpcs
+
+# Check specific file or directory
+./vendor/bin/phpcs app/Services/MyService.php
+```
+
+### Auto-fixing Issues
+
+Automatically fix coding standard violations:
+
+```bash
+# Using Composer scripts
+composer run lint:fix
+
+# Or directly
+./vendor/bin/phpcbf
+```
+
+### Configuration
+
+PHPCS is configured via `phpcs.xml.dist` with the following standards:
+
+- **WordPress-Core**: WordPress core coding standards
+- **WordPress-Extra**: Extra WordPress-specific rules
+- **WordPress-Docs**: Documentation standards
+- **PHPCompatibilityWP**: PHP 7.4+ compatibility checks
+
+### Customizing Standards
+
+Edit `phpcs.xml.dist` to customize rules:
+
+```xml
+<!-- Example: Exclude a specific rule -->
+<rule ref="WordPress">
+    <exclude name="WordPress.PHP.YodaConditions"/>
+</rule>
+```
+
+### CI/CD Integration
+
+Add to your CI/CD pipeline:
+
+```bash
+# GitHub Actions example
+composer install --dev --no-interaction
+composer run lint
+```
+
 ## License
 
 This plugin is proprietary software owned by Figarts.

@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<ruleset name="Figarts WordPress Coding Standards">
+    <description>PHP_CodeSniffer configuration for Figarts WordPress plugins</description>
+
+    <!-- What to scan -->
+    <file>./app</file>
+    <file>./bootstrap</file>
+    <file>./config</file>
+    <file>./figarts-skeleton.php</file>
+
+    <!-- Exclude patterns -->
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/tests/*</exclude-pattern>
+    <exclude-pattern>*.js</exclude-pattern>
+    <exclude-pattern>*.css</exclude-pattern>
+
+    <!-- Show progress -->
+    <arg value="ps"/>
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+    <arg name="parallel" value="8"/>
+
+    <!-- Rules: WordPress Coding Standards -->
+    <rule ref="WordPress">
+        <!-- Allow modern PHP syntax -->
+        <exclude name="Generic.Arrays.DisallowShortArraySyntax"/>
+        
+        <!-- Allow short ternary -->
+        <exclude name="WordPress.PHP.DisallowShortTernary"/>
+        
+        <!-- Skip file comment requirements -->
+        <exclude name="Squiz.Commenting.FileComment"/>
+        
+        <!-- Skip strict type comparisons (allow == and !=) -->
+        <exclude name="Universal.Operators.StrictComparisons"/>
+        
+        <!-- Allow lowercase filenames (for PSR-4) -->
+        <exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+        <exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+    </rule>
+
+    <!-- WordPress-Extra: Additional WordPress-specific rules -->
+    <rule ref="WordPress-Extra">
+        <!-- Allow short array syntax -->
+        <exclude name="Generic.Arrays.DisallowShortArraySyntax"/>
+        
+        <!-- Allow Yoda conditions to be optional -->
+        <exclude name="WordPress.PHP.YodaConditions"/>
+    </rule>
+
+    <!-- WordPress-Docs: Documentation standards -->
+    <rule ref="WordPress-Docs">
+        <!-- Skip if you don't want strict doc requirements -->
+    </rule>
+
+    <!-- WordPress-Core: WordPress core coding standards -->
+    <rule ref="WordPress-Core">
+        <exclude name="Generic.Arrays.DisallowShortArraySyntax"/>
+    </rule>
+
+    <!-- Check for PHP cross-version compatibility -->
+    <config name="testVersion" value="7.4-"/>
+    <rule ref="PHPCompatibilityWP"/>
+
+    <!-- Minimum WordPress version -->
+    <config name="minimum_supported_wp_version" value="5.0"/>
+
+    <!-- Allow for plugin specific prefixes -->
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="figarts"/>
+                <element value="Figarts"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- Enforce PSR-4 autoloading for app directory -->
+    <rule ref="PSR1.Classes.ClassDeclaration">
+        <include-pattern>*/app/*</include-pattern>
+    </rule>
+
+    <!-- Line length: Warning at 100, error at 120 -->
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="150"/>
+        </properties>
+    </rule>
+
+    <!-- Check text domain -->
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="figarts-skeleton"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- Verify that everything in the global namespace is prefixed -->
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <!-- Exclude namespaced code -->
+            <property name="prefixes" type="array">
+                <element value="figarts"/>
+                <element value="Figarts"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- Allow short array syntax -->
+    <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+</ruleset>
+
