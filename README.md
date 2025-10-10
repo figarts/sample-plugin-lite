@@ -245,6 +245,171 @@ composer install --dev --no-interaction
 composer run lint
 ```
 
+## Testing
+
+This skeleton includes [wp-pest](https://github.com/dingo-d/wp-pest) for WordPress integration and unit testing with Pest PHP.
+
+### Installation
+
+Install testing dependencies via Composer:
+
+```bash
+composer install --dev
+```
+
+### Setting Up Tests
+
+Run the wp-pest setup command:
+
+```bash
+# For theme development
+vendor/bin/wp-pest setup theme
+
+# For plugin development
+vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton
+
+# With specific WordPress version
+vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton --wp-version=6.4
+
+# For CI environments (skip deletion prompts)
+vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton --skip-delete
+```
+
+This will:
+- Create `tests/` directory with example tests
+- Download WordPress test suite to `wp/` directory
+- Set up PHPUnit configuration
+- Configure Pest PHP for WordPress
+
+### Running Tests
+
+```bash
+# Run all tests
+composer run test
+
+# Run only unit tests
+composer run test:unit
+
+# Run only integration tests
+composer run test:integration
+
+# Run with coverage report
+composer run test:coverage
+
+# Or use Pest directly
+./vendor/bin/pest
+./vendor/bin/pest --group=unit
+./vendor/bin/pest --group=integration
+```
+
+### Writing Tests
+
+#### Unit Tests
+
+Create unit tests in `tests/Unit/`:
+
+```php
+<?php
+
+// tests/Unit/MyServiceTest.php
+
+test('my service does something', function () {
+    $service = new MyService();
+    
+    expect($service->doSomething())
+        ->toBe('expected result');
+});
+```
+
+#### Integration Tests
+
+Create integration tests in `tests/Integration/`:
+
+```php
+<?php
+
+use Yoast\WPTestUtils\WPIntegration\TestCase;
+
+// Important: Skip this file when running unit tests
+if (isUnitTest()) {
+    return;
+}
+
+uses(TestCase::class);
+
+test('WordPress REST API works', function () {
+    $request = new WP_REST_Request('GET', '/wp/v2/posts');
+    $response = rest_do_request($request);
+    
+    expect($response->get_status())->toBe(200);
+});
+
+test('creating a post works', function () {
+    $post_id = wp_insert_post([
+        'post_title' => 'Test Post',
+        'post_content' => 'Test content',
+        'post_status' => 'publish',
+    ]);
+    
+    expect($post_id)->toBeGreaterThan(0);
+    expect(get_post($post_id)->post_title)->toBe('Test Post');
+});
+```
+
+### Test Helper
+
+Add this helper to `tests/Pest.php` or `tests/Helpers.php`:
+
+```php
+<?php
+
+/**
+ * Check if running unit tests
+ * 
+ * This is needed due to how Pest handles file loading
+ */
+function isUnitTest(): bool {
+    return !empty($GLOBALS['argv']) && $GLOBALS['argv'][1] === '--group=unit';
+}
+```
+
+### Test Structure
+
+```
+tests/
+├── Integration/        # WordPress integration tests
+│   └── ExampleTest.php
+├── Unit/              # Pure unit tests
+│   └── ExampleTest.php
+├── Pest.php           # Pest configuration
+└── bootstrap.php      # Test bootstrap
+```
+
+### CI/CD Testing
+
+Add to your CI/CD pipeline:
+
+```yaml
+# GitHub Actions example
+- name: Install dependencies
+  run: composer install --dev --no-interaction
+
+- name: Setup tests
+  run: vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton --skip-delete
+
+- name: Run tests
+  run: composer run test
+```
+
+### Features
+
+- ✅ **Pest PHP** - Modern, elegant testing syntax
+- ✅ **WordPress Integration** - Full WordPress test environment
+- ✅ **In-Memory Database** - Fast SQLite-based tests
+- ✅ **Unit & Integration** - Separate test suites
+- ✅ **Easy Setup** - One command to get started
+- ✅ **CI/CD Ready** - Works in automated pipelines
+
 ## License
 
 This plugin is proprietary software owned by Figarts.
