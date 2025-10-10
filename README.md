@@ -259,20 +259,26 @@ composer install --dev
 
 ### Setting Up Tests
 
-Run the wp-pest setup command:
+First, install wp-pest as a setup tool:
 
 ```bash
-# For theme development
-vendor/bin/wp-pest setup theme
+# Install wp-pest temporarily for setup
+composer require --dev dingo-d/wp-pest --ignore-platform-reqs
 
-# For plugin development
+# Run setup for plugin
 vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton
+
+# Or for theme development
+vendor/bin/wp-pest setup theme
 
 # With specific WordPress version
 vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton --wp-version=6.4
 
 # For CI environments (skip deletion prompts)
 vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton --skip-delete
+
+# After setup, you can optionally remove wp-pest (tests will still work)
+composer remove --dev dingo-d/wp-pest
 ```
 
 This will:
@@ -392,7 +398,10 @@ Add to your CI/CD pipeline:
 ```yaml
 # GitHub Actions example
 - name: Install dependencies
-  run: composer install --dev --no-interaction
+  run: composer install --no-interaction
+
+- name: Install wp-pest setup tool
+  run: composer require --dev dingo-d/wp-pest --ignore-platform-reqs --no-interaction
 
 - name: Setup tests
   run: vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton --skip-delete

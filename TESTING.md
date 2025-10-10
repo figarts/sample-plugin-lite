@@ -27,10 +27,16 @@ This skeleton uses [wp-pest](https://github.com/dingo-d/wp-pest) for testing, wh
 
 ```bash
 # Install dependencies
-composer install --dev
+composer install
+
+# Install wp-pest setup tool
+composer require --dev dingo-d/wp-pest --ignore-platform-reqs
 
 # Set up test environment (plugin)
 vendor/bin/wp-pest setup plugin --plugin-slug=figarts-skeleton
+
+# (Optional) Remove wp-pest after setup
+composer remove --dev dingo-d/wp-pest
 
 # Run tests
 composer run test
@@ -53,7 +59,16 @@ This installs:
 - `pestphp/pest` - Pest PHP framework
 - `yoast/wp-test-utils` - WordPress test utilities
 
-### 2. Setup Test Environment
+### 2. Install wp-pest Setup Tool
+
+```bash
+# Install wp-pest temporarily for setup
+composer require --dev dingo-d/wp-pest --ignore-platform-reqs
+```
+
+Note: We use `--ignore-platform-reqs` because wp-pest has some dependency constraints that we can safely ignore for the setup process.
+
+### 3. Setup Test Environment
 
 For a **plugin**:
 
@@ -80,6 +95,16 @@ vendor/bin/wp-pest setup plugin \
   --plugin-slug=figarts-skeleton \
   --skip-delete
 ```
+
+### 4. (Optional) Remove wp-pest
+
+After setup is complete, you can optionally remove wp-pest as it's only needed for initial setup:
+
+```bash
+composer remove --dev dingo-d/wp-pest
+```
+
+Your tests will continue to work with just Pest PHP.
 
 ## Setup
 

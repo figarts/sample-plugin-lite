@@ -17,9 +17,7 @@
         "wp-coding-standards/wpcs": "^3.0",
         "phpcompatibility/phpcompatibility-wp": "^2.1",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-        "dingo-d/wp-pest": "^1.7",
-        "pestphp/pest": "^2.0",
-        "yoast/wp-test-utils": "^1.2"
+        "pestphp/pest": "^2.34"
     },
     "autoload": {
         "psr-4": {
@@ -27,8 +25,8 @@
         }
     },
     "scripts": {
-        "phpcs": "phpcs",
-        "phpcbf": "phpcbf",
+        "check": "phpcs",
+        "fix": "phpcbf",
         "lint": "phpcs --standard=phpcs.xml.dist",
         "lint:fix": "phpcbf --standard=phpcs.xml.dist",
         "test": "pest",
