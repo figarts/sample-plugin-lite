@@ -11,7 +11,9 @@
 $_tests_dir = getenv( 'WP_TESTS_DIR' );
 
 if ( ! $_tests_dir ) {
-	$_tests_dir = rtrim( sys_get_temp_dir(), '/\\' ) . '/wordpress-tests-lib';
+	// Try local ./tmp first, then fall back to system temp
+	$local_tmp = dirname( __DIR__ ) . '/tmp/wordpress-tests-lib';
+	$_tests_dir = file_exists( $local_tmp ) ? $local_tmp : rtrim( sys_get_temp_dir(), '/\\' ) . '/wordpress-tests-lib';
 }
 
 if ( ! file_exists( "{$_tests_dir}/includes/functions.php" ) ) {

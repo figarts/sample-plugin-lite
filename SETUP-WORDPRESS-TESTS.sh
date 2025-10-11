@@ -12,9 +12,10 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 DB_USER=${1:-root}
-DB_PASS=${2:-password}
+DB_PASS=${2:-}
 DB_NAME="wordpress_test"
 DB_HOST="localhost"
+TMPDIR="./tmp"
 
 echo -e "${BLUE}🚀 Setting up WordPress Integration Tests with Pest${NC}\n"
 
@@ -42,8 +43,8 @@ echo -e "   Database: ${DB_NAME}"
 echo -e "   User: ${DB_USER}"
 echo -e "   Host: ${DB_HOST}\n"
 
-# Run installation
-bash bin/install-wp-tests.sh "$DB_NAME" "$DB_USER" "$DB_PASS" "$DB_HOST" latest
+# Run installation (install to local ./tmp directory)
+TMPDIR="$TMPDIR" bash bin/install-wp-tests.sh "$DB_NAME" "$DB_USER" "$DB_PASS" "$DB_HOST" latest
 
 echo -e "\n${GREEN}✅ WordPress test suite installed!${NC}\n"
 

@@ -1,42 +1,5 @@
-# Composer
 /vendor/
-composer.lock
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
+/node_modules/
 .DS_Store
-Thumbs.db
-
-# WordPress
-wp-config.php
-wp-content/uploads/
-wp-content/cache/
-wp-content/backup-db/
-wp-content/advanced-cache.php
-wp-content/wp-cache-config.php
-
-# Logs
-*.log
-error_log
-debug.log
-
-# Temporary files
-*.tmp
-*.temp
-
-# PHPCS
-.phpcs-cache
-phpcs.xml
-
-# Testing
-/wp/
-/tests/wp-content/
-.phpunit.result.cache
-/coverage/
-phpunit.xml
 .phpunit.cache/
+/tmp/
