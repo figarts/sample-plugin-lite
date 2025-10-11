@@ -87,22 +87,28 @@ class Container {
 		// Get the concrete implementation
 		$concrete = $this->get_concrete( $abstract_type );
 
+		// Build the instance
+		$object = null;
+
 		// If the concrete is a closure or callable, call it
 		if ( is_callable( $concrete ) ) {
-			return $concrete( $this, $parameters );
+			$object = $concrete( $this, $parameters );
+		} elseif ( is_string( $concrete ) && class_exists( $concrete ) ) {
+			// If the concrete is a class name, instantiate it
+			$object = $this->build( $concrete, $parameters );
+		} elseif ( null === $concrete ) {
+			// If the concrete is null, try to build the abstract
+			$object = $this->build( $abstract_type, $parameters );
+		} else {
+			$object = $concrete;
 		}
 
-		// If the concrete is a class name, instantiate it
-		if ( is_string( $concrete ) && class_exists( $concrete ) ) {
-			return $this->build( $concrete, $parameters );
+		// If this is a shared binding, cache the instance
+		if ( isset( $this->bindings[ $abstract_type ]['shared'] ) && $this->bindings[ $abstract_type ]['shared'] ) {
+			$this->instances[ $abstract_type ] = $object;
 		}
 
-		// If the concrete is null, try to build the abstract
-		if ( null === $concrete ) {
-			return $this->build( $abstract_type, $parameters );
-		}
-
-		return $concrete;
+		return $object;
 	}
 
 	/**

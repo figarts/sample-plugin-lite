@@ -39,3 +39,4 @@ phpcs.xml
 .phpunit.result.cache
 /coverage/
 phpunit.xml
+.phpunit.cache/
