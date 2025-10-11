@@ -19,7 +19,8 @@
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
         "pestphp/pest": "^2.34",
         "10up/phpcs-composer": "^3.0",
-        "yoast/phpunit-polyfills": "^2.0"
+        "yoast/phpunit-polyfills": "^2.0",
+        "phpunit/php-code-coverage": "^10.1"
     },
     "autoload": {
         "psr-4": {
@@ -38,8 +39,7 @@
             "@test:unit",
             "@test:wordpress"
         ],
-        "test:coverage": "pest --coverage",
-        "test:legacy-integration": "phpunit --configuration phpunit-integration.xml.dist"
+        "test:coverage": "pest --coverage"
     },
     "config": {
         "optimize-autoloader": true,
