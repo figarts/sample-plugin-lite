@@ -31,8 +31,12 @@
         "lint": "phpcs --standard=phpcs.xml.dist",
         "lint:fix": "phpcbf --standard=phpcs.xml.dist",
         "test": "pest",
-        "test:unit": "pest --group=unit",
-        "test:integration": "pest --group=integration",
+        "test:unit": "pest --testsuite=Unit,Feature",
+        "test:integration": "phpunit --configuration phpunit-integration.xml.dist",
+        "test:all": [
+            "@test:unit",
+            "@test:integration"
+        ],
         "test:coverage": "pest --coverage"
     },
     "config": {
