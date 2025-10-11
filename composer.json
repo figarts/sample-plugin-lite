@@ -32,12 +32,13 @@
         "lint:fix": "phpcbf --standard=phpcs.xml.dist",
         "test": "pest",
         "test:unit": "pest --testsuite=Unit,Feature",
-        "test:integration": "phpunit --configuration phpunit-integration.xml.dist",
+        "test:wordpress": "pest --configuration phpunit-pest-integration.xml.dist",
         "test:all": [
             "@test:unit",
-            "@test:integration"
+            "@test:wordpress"
         ],
-        "test:coverage": "pest --coverage"
+        "test:coverage": "pest --coverage",
+        "test:legacy-integration": "phpunit --configuration phpunit-integration.xml.dist"
     },
     "config": {
         "optimize-autoloader": true,
