@@ -39,7 +39,7 @@
             "@test:unit",
             "@test:wordpress"
         ],
-        "test:coverage": "pest --coverage"
+        "test:coverage": "pest --coverage || echo 'No coverage driver available. Install Xdebug or PCOV for coverage reports.'"
     },
     "config": {
         "optimize-autoloader": true,

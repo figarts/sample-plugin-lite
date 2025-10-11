@@ -81,6 +81,8 @@ brew install php-pcov
 composer test:coverage
 ```
 
+**Note**: If no coverage driver is installed, the command will show a helpful message. See `COVERAGE.md` for detailed setup instructions.
+
 ## 🏗️ Architecture
 
 ### Application Structure
