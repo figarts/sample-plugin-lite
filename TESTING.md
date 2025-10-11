@@ -281,7 +281,7 @@ test('application boots successfully', function () {
 });
 
 test('service provider registers services', function () {
-    $app = Application::getInstance();
+    $app = Application::get_instance();
     
     // Test your registered services
     expect($app->has('your_service'))->toBeTrue();

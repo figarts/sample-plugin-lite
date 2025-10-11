@@ -21,10 +21,10 @@ A minimal WordPress skeleton plugin with Laravel-inspired architecture for Figar
 
 ```php
 // Access the application
-$app = \Figarts\Skeleton\Application::getInstance();
+$app = \Figarts\Skeleton\Application::get_instance();
 
 // Register a service
-$app->getContainer()->singleton('my_service', function() {
+$app->get_container()->singleton('my_service', function() {
     return new MyService();
 });
 
@@ -57,7 +57,7 @@ class MyServiceProvider extends ServiceProvider
 {
     public function register()
     {
-        $this->app->getContainer()->singleton('my_service', function ($app) {
+        $this->app->get_container()->singleton('my_service', function ($app) {
             return new MyService();
         });
     }
@@ -74,7 +74,7 @@ class MyServiceProvider extends ServiceProvider
 Add your service providers to `app/Application.php`:
 
 ```php
-protected function registerCoreServiceProviders()
+protected function register_core_service_providers()
 {
     $providers = [
         \YourNamespace\Providers\MyServiceProvider::class,

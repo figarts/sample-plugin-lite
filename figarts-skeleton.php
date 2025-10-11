@@ -14,22 +14,24 @@
  * Tested up to: 6.4
  * Requires PHP: 7.4
  * Network: false
+ *
+ * @package Figarts_Skeleton
  */
 
 // Prevent direct access
-if (!defined('ABSPATH')) {
-    exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 // Define plugin constants
-define('FIGARTS_SKELETON_VERSION', '1.0.0');
-define('FIGARTS_SKELETON_PLUGIN_FILE', __FILE__);
-define('FIGARTS_SKELETON_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('FIGARTS_SKELETON_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('FIGARTS_SKELETON_PLUGIN_BASENAME', plugin_basename(__FILE__));
+define( 'FIGARTS_SKELETON_VERSION', '1.0.0' );
+define( 'FIGARTS_SKELETON_PLUGIN_FILE', __FILE__ );
+define( 'FIGARTS_SKELETON_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'FIGARTS_SKELETON_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'FIGARTS_SKELETON_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
 // Autoloader
 require_once FIGARTS_SKELETON_PLUGIN_DIR . 'bootstrap/autoloader.php';
 
 // Bootstrap the application
-$app = \Figarts\Skeleton\Application::boot();
+$figarts_app = \Figarts\Skeleton\Application::boot();

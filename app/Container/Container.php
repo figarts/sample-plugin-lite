@@ -1,4 +1,9 @@
 <?php
+/**
+ * Dependency Injection Container
+ *
+ * @package Figarts_Skeleton
+ */
 
 namespace Figarts\Skeleton\Container;
 
@@ -7,177 +12,207 @@ use ReflectionParameter;
 
 /**
  * Service Container
- * 
+ *
  * A simple dependency injection container inspired by Laravel's container.
  */
-class Container
-{
-    /**
-     * The container's bindings
-     */
-    protected $bindings = [];
+class Container {
 
-    /**
-     * The container's shared instances
-     */
-    protected $instances = [];
+	/**
+	 * The container's bindings
+	 *
+	 * @var array
+	 */
+	protected $bindings = [];
 
-    /**
-     * The registered type aliases
-     */
-    protected $aliases = [];
+	/**
+	 * The container's shared instances
+	 *
+	 * @var array
+	 */
+	protected $instances = [];
 
-    /**
-     * Bind a service in the container
-     */
-    public function bind($abstract, $concrete = null, $shared = false)
-    {
-        $this->bindings[$abstract] = [
-            'concrete' => $concrete,
-            'shared' => $shared,
-        ];
-    }
+	/**
+	 * The registered type aliases
+	 *
+	 * @var array
+	 */
+	protected $aliases = [];
 
-    /**
-     * Bind a shared instance in the container
-     */
-    public function singleton($abstract, $concrete = null)
-    {
-        $this->bind($abstract, $concrete, true);
-    }
+	/**
+	 * Bind a service in the container
+	 *
+	 * @param string $abstract_type The abstract type.
+	 * @param mixed  $concrete      The concrete implementation.
+	 * @param bool   $shared        Whether to share the instance.
+	 */
+	public function bind( $abstract_type, $concrete = null, $shared = false ) {
+		$this->bindings[ $abstract_type ] = [
+			'concrete' => $concrete,
+			'shared'   => $shared,
+		];
+	}
 
-    /**
-     * Register an existing instance as shared
-     */
-    public function instance($abstract, $instance)
-    {
-        $this->instances[$abstract] = $instance;
-    }
+	/**
+	 * Bind a shared instance in the container
+	 *
+	 * @param string $abstract_type The abstract type.
+	 * @param mixed  $concrete      The concrete implementation.
+	 */
+	public function singleton( $abstract_type, $concrete = null ) {
+		$this->bind( $abstract_type, $concrete, true );
+	}
 
-    /**
-     * Resolve a service from the container
-     */
-    public function make($abstract, $parameters = [])
-    {
-        // If we have an instance, return it
-        if (isset($this->instances[$abstract])) {
-            return $this->instances[$abstract];
-        }
+	/**
+	 * Register an existing instance as shared
+	 *
+	 * @param string $abstract_type The abstract type.
+	 * @param mixed  $instance      The instance to register.
+	 */
+	public function instance( $abstract_type, $instance ) {
+		$this->instances[ $abstract_type ] = $instance;
+	}
 
-        // Get the concrete implementation
-        $concrete = $this->getConcrete($abstract);
+	/**
+	 * Resolve a service from the container
+	 *
+	 * @param string $abstract_type The abstract type to resolve.
+	 * @param array  $parameters    Parameters to pass to the constructor.
+	 */
+	public function make( $abstract_type, $parameters = [] ) {
+		// If we have an instance, return it
+		if ( isset( $this->instances[ $abstract_type ] ) ) {
+			return $this->instances[ $abstract_type ];
+		}
 
-        // If the concrete is a closure or callable, call it
-        if (is_callable($concrete)) {
-            return $concrete($this, $parameters);
-        }
+		// Get the concrete implementation
+		$concrete = $this->get_concrete( $abstract_type );
 
-        // If the concrete is a class name, instantiate it
-        if (is_string($concrete) && class_exists($concrete)) {
-            return $this->build($concrete, $parameters);
-        }
+		// If the concrete is a closure or callable, call it
+		if ( is_callable( $concrete ) ) {
+			return $concrete( $this, $parameters );
+		}
 
-        // If the concrete is null, try to build the abstract
-        if ($concrete === null) {
-            return $this->build($abstract, $parameters);
-        }
+		// If the concrete is a class name, instantiate it
+		if ( is_string( $concrete ) && class_exists( $concrete ) ) {
+			return $this->build( $concrete, $parameters );
+		}
 
-        return $concrete;
-    }
+		// If the concrete is null, try to build the abstract
+		if ( null === $concrete ) {
+			return $this->build( $abstract_type, $parameters );
+		}
 
-    /**
-     * Get the concrete implementation for an abstract
-     */
-    protected function getConcrete($abstract)
-    {
-        if (isset($this->bindings[$abstract])) {
-            return $this->bindings[$abstract]['concrete'];
-        }
+		return $concrete;
+	}
 
-        return $abstract;
-    }
+	/**
+	 * Get the concrete implementation for an abstract
+	 *
+	 * @param string $abstract_type The abstract type.
+	 */
+	protected function get_concrete( $abstract_type ) {
+		if ( isset( $this->bindings[ $abstract_type ] ) ) {
+			return $this->bindings[ $abstract_type ]['concrete'];
+		}
 
-    /**
-     * Build a concrete instance
-     */
-    protected function build($concrete, $parameters = [])
-    {
-        if ($concrete instanceof \Closure) {
-            return $concrete($this, $parameters);
-        }
+		return $abstract_type;
+	}
 
-        $reflector = new ReflectionClass($concrete);
+	/**
+	 * Build a concrete instance
+	 *
+	 * @param mixed $concrete   The concrete implementation.
+	 * @param array $parameters Parameters to pass to the constructor.
+	 * @throws \Exception If the target is not instantiable.
+	 */
+	protected function build( $concrete, $parameters = [] ) {
+		if ( $concrete instanceof \Closure ) {
+			return $concrete( $this, $parameters );
+		}
 
-        if (!$reflector->isInstantiable()) {
-            throw new \Exception("Target [$concrete] is not instantiable.");
-        }
+		$reflector = new ReflectionClass( $concrete );
 
-        $constructor = $reflector->getConstructor();
+		if ( ! $reflector->isInstantiable() ) {
+			/* translators: %s: The class name that cannot be instantiated */
+			throw new \Exception( sprintf( esc_html__( 'Target [%s] is not instantiable.', 'figarts-skeleton' ), esc_html( $concrete ) ) );
+		}
 
-        if (is_null($constructor)) {
-            return new $concrete;
-        }
+		$constructor = $reflector->getConstructor();
 
-        $dependencies = $constructor->getParameters();
-        $instances = $this->resolveDependencies($dependencies, $parameters);
+		if ( is_null( $constructor ) ) {
+			return new $concrete();
+		}
 
-        return $reflector->newInstanceArgs($instances);
-    }
+		$dependencies = $constructor->getParameters();
+		$instances    = $this->resolve_dependencies( $dependencies, $parameters );
 
-    /**
-     * Resolve all of the dependencies from the ReflectionParameters
-     */
-    protected function resolveDependencies(array $dependencies, $parameters = [])
-    {
-        $results = [];
+		return $reflector->newInstanceArgs( $instances );
+	}
 
-        foreach ($dependencies as $dependency) {
-            $result = $this->resolveDependency($dependency, $parameters);
-            $results[] = $result;
-        }
+	/**
+	 * Resolve all of the dependencies from the ReflectionParameters
+	 *
+	 * @param array $dependencies ReflectionParameter instances.
+	 * @param array $parameters   Parameters to pass to the constructor.
+	 */
+	protected function resolve_dependencies( array $dependencies, $parameters = [] ) {
+		$results = [];
 
-        return $results;
-    }
+		foreach ( $dependencies as $dependency ) {
+			$result    = $this->resolve_dependency( $dependency, $parameters );
+			$results[] = $result;
+		}
 
-    /**
-     * Resolve a single dependency
-     */
-    protected function resolveDependency(ReflectionParameter $dependency, $parameters = [])
-    {
-        $name = $dependency->getName();
+		return $results;
+	}
 
-        // If we have a parameter override, use it
-        if (array_key_exists($name, $parameters)) {
-            return $parameters[$name];
-        }
+	/**
+	 * Resolve a single dependency
+	 *
+	 * @param ReflectionParameter $dependency The dependency to resolve.
+	 * @param array               $parameters  Parameters to pass to the constructor.
+	 * @throws \Exception If the dependency cannot be resolved.
+	 */
+	protected function resolve_dependency( ReflectionParameter $dependency, $parameters = [] ) {
+		$name = $dependency->getName();
 
-        // If the dependency has a type hint, try to resolve it
-        if ($dependency->getType() && !$dependency->getType()->isBuiltin()) {
-            $type = $dependency->getType()->getName();
-            return $this->make($type);
-        }
+		// If we have a parameter override, use it
+		if ( array_key_exists( $name, $parameters ) ) {
+			return $parameters[ $name ];
+		}
 
-        // If the dependency has a default value, use it
-        if ($dependency->isDefaultValueAvailable()) {
-            return $dependency->getDefaultValue();
-        }
+		// If the dependency has a type hint, try to resolve it
+		if ( $dependency->getType() && ! $dependency->getType()->isBuiltin() ) {
+			$type = $dependency->getType()->getName();
+			return $this->make( $type );
+		}
 
-        throw new \Exception("Unresolvable dependency resolving [$name] in class {$dependency->getDeclaringClass()->getName()}");
-    }
+		// If the dependency has a default value, use it
+		if ( $dependency->isDefaultValueAvailable() ) {
+			return $dependency->getDefaultValue();
+		}
 
-    /**
-     * Check if the container has a binding
-     */
-    public function bound($abstract)
-    {
-        return isset($this->bindings[$abstract]) || isset($this->instances[$abstract]);
-    }
+		$class_name = $dependency->getDeclaringClass()->getName();
+		/* translators: 1: The dependency name, 2: The class name */
+		throw new \Exception( sprintf( esc_html__( 'Unresolvable dependency resolving [%1$s] in class %2$s', 'figarts-skeleton' ), esc_html( $name ), esc_html( $class_name ) ) );
+	}
 
-    /**
-     * Alias a type to a different name
-     */
-    public function alias($abstract, $alias)
-    {
-        $this->aliases[$alias] = $abstract;
-    }
+	/**
+	 * Check if the container has a binding
+	 *
+	 * @param string $abstract_type The abstract type.
+	 */
+	public function bound( $abstract_type ) {
+		return isset( $this->bindings[ $abstract_type ] ) || isset( $this->instances[ $abstract_type ] );
+	}
+
+	/**
+	 * Alias a type to a different name
+	 *
+	 * @param string $abstract_type The abstract type.
+	 * @param string $alias         The alias name.
+	 */
+	public function alias( $abstract_type, $alias ) {
+		$this->aliases[ $alias ] = $abstract_type;
+	}
 }

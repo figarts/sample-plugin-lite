@@ -1,4 +1,9 @@
 <?php
+/**
+ * Base Facade Class
+ *
+ * @package Figarts_Skeleton
+ */
 
 namespace Figarts\Skeleton\Facades;
 
@@ -6,80 +11,89 @@ use Figarts\Skeleton\Application;
 
 /**
  * Base Facade Class
- * 
+ *
  * Provides Laravel-like facade functionality
  */
-abstract class Facade
-{
-    /**
-     * The application instance
-     */
-    protected static $app;
+abstract class Facade {
 
-    /**
-     * The resolved object instances
-     */
-    protected static $resolved = [];
+	/**
+	 * The application instance
+	 *
+	 * @var Application|null
+	 */
+	protected static $app;
 
-    /**
-     * Get the application instance
-     */
-    public static function getFacadeApplication()
-    {
-        return static::$app ?: Application::getInstance();
-    }
+	/**
+	 * The resolved object instances
+	 *
+	 * @var array
+	 */
+	protected static $resolved = [];
 
-    /**
-     * Set the application instance
-     */
-    public static function setFacadeApplication($app)
-    {
-        static::$app = $app;
-    }
+	/**
+	 * Get the application instance
+	 */
+	public static function get_facade_application() {
+		return static::$app ? static::$app : Application::get_instance();
+	}
 
-    /**
-     * Get the registered name of the component
-     */
-    protected static function getFacadeAccessor()
-    {
-        throw new \Exception('Facade does not implement getFacadeAccessor method.');
-    }
+	/**
+	 * Set the application instance
+	 *
+	 * @param Application $app The application instance.
+	 */
+	public static function set_facade_application( $app ) {
+		static::$app = $app;
+	}
 
-    /**
-     * Get the root object behind the facade
-     */
-    public static function getFacadeRoot()
-    {
-        return static::resolveFacadeInstance(static::getFacadeAccessor());
-    }
+	/**
+	 * Get the registered name of the component
+	 *
+	 * @throws \Exception If the facade accessor is not implemented.
+	 */
+	protected static function get_facade_accessor() {
+		throw new \Exception( esc_html__( 'Facade does not implement get_facade_accessor method.', 'figarts-skeleton' ) );
+	}
 
-    /**
-     * Resolve the facade root instance from the container
-     */
-    protected static function resolveFacadeInstance($name)
-    {
-        if (is_object($name)) {
-            return $name;
-        }
+	/**
+	 * Get the root object behind the facade
+	 */
+	public static function get_facade_root() {
+		return static::resolve_facade_instance( static::get_facade_accessor() );
+	}
 
-        if (isset(static::$resolved[$name])) {
-            return static::$resolved[$name];
-        }
+	/**
+	 * Resolve the facade root instance from the container
+	 *
+	 * @param string|object $name The name of the facade or an object instance.
+	 */
+	protected static function resolve_facade_instance( $name ) {
+		if ( is_object( $name ) ) {
+			return $name;
+		}
 
-        return static::$resolved[$name] = static::getFacadeApplication()->make($name);
-    }
+		if ( isset( static::$resolved[ $name ] ) ) {
+			return static::$resolved[ $name ];
+		}
 
-    /**
-     * Handle dynamic, static calls to the object
-     */
-    public static function __callStatic($method, $args)
-    {
-        $instance = static::getFacadeRoot();
+		static::$resolved[ $name ] = static::get_facade_application()->make( $name );
+		return static::$resolved[ $name ];
+	}
 
-        if (!$instance) {
-            throw new \Exception('A facade root has not been set.');
-        }
+	/**
+	 * Handle dynamic, static calls to the object
+	 *
+	 * @param string $method The method name.
+	 * @param array  $args   The method arguments.
+	 * @throws \Exception If the facade root has not been set.
+	 */
+	public static function __callStatic( $method, $args ) {
+		$instance = static::get_facade_root();
 
-        return $instance->$method(...$args);
-    }
+		if ( ! $instance ) {
+			throw new \Exception( esc_html__( 'A facade root has not been set.', 'figarts-skeleton' ) );
+		}
+
+		return $instance->$method( ...$args );
+	}
 }

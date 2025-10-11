@@ -1,4 +1,9 @@
 <?php
+/**
+ * Main Application Class
+ *
+ * @package Figarts_Skeleton
+ */
 
 namespace Figarts\Skeleton;
 
@@ -8,175 +13,185 @@ use Figarts\Skeleton\Exceptions\Handler;
 
 /**
  * Main Application Class
- * 
+ *
  * This is the heart of the Figarts Skeleton plugin,
  * providing Laravel-like application bootstrapping.
  */
-class Application
-{
-    /**
-     * The application instance
-     */
-    protected static $instance;
+class Application {
 
-    /**
-     * The service container
-     */
-    protected $container;
+	/**
+	 * The application instance
+	 *
+	 * @var Application|null
+	 */
+	protected static $instance;
 
-    /**
-     * The base path of the application
-     */
-    protected $basePath;
+	/**
+	 * The service container
+	 *
+	 * @var Container
+	 */
+	protected $container;
 
-    /**
-     * The service providers
-     */
-    protected $serviceProviders = [];
+	/**
+	 * The base path of the application
+	 *
+	 * @var string
+	 */
+	protected $base_path;
 
-    /**
-     * Whether the application has been bootstrapped
-     */
-    protected $bootstrapped = false;
+	/**
+	 * The service providers
+	 *
+	 * @var array
+	 */
+	protected $service_providers = [];
 
-    /**
-     * Boot the application
-     */
-    public static function boot()
-    {
-        if (static::$instance === null) {
-            static::$instance = new static();
-        }
+	/**
+	 * Whether the application has been bootstrapped
+	 *
+	 * @var bool
+	 */
+	protected $bootstrapped = false;
 
-        return static::$instance;
-    }
+	/**
+	 * Boot the application
+	 */
+	public static function boot() {
+		if ( null === static::$instance ) {
+			static::$instance = new static();
+		}
 
-    /**
-     * Get the application instance
-     */
-    public static function getInstance()
-    {
-        return static::$instance;
-    }
+		return static::$instance;
+	}
 
-    /**
-     * Create a new application instance
-     */
-    public function __construct()
-    {
-        $this->basePath = FIGARTS_SKELETON_PLUGIN_DIR;
-        $this->container = new Container();
-        
-        $this->registerBaseBindings();
-        $this->registerCoreServiceProviders();
-        $this->bootstrap();
-    }
+	/**
+	 * Get the application instance
+	 */
+	public static function get_instance() {
+		return static::$instance;
+	}
 
-    /**
-     * Register the basic bindings in the container
-     */
-    protected function registerBaseBindings()
-    {
-        $this->container->instance('app', $this);
-        $this->container->instance(Application::class, $this);
-    }
+	/**
+	 * Create a new application instance
+	 */
+	public function __construct() {
+		$this->base_path = FIGARTS_SKELETON_PLUGIN_DIR;
+		$this->container = new Container();
 
-    /**
-     * Register all of the base service providers
-     */
-    protected function registerCoreServiceProviders()
-    {
-        $providers = [
-            // Add your service providers here
-        ];
+		$this->register_base_bindings();
+		$this->register_core_service_providers();
+		$this->bootstrap();
+	}
 
-        foreach ($providers as $provider) {
-            $this->register($provider);
-        }
-    }
+	/**
+	 * Register the basic bindings in the container
+	 */
+	protected function register_base_bindings() {
+		$this->container->instance( 'app', $this );
+		$this->container->instance( self::class, $this );
+	}
 
-    /**
-     * Register a service provider
-     */
-    public function register($provider)
-    {
-        if (is_string($provider)) {
-            $provider = new $provider($this);
-        }
+	/**
+	 * Register all of the base service providers
+	 */
+	protected function register_core_service_providers() {
+		$providers = [
+			// Add your service providers here
+		];
 
-        $provider->register();
+		foreach ( $providers as $provider ) {
+			$this->register( $provider );
+		}
+	}
 
-        $this->serviceProviders[] = $provider;
+	/**
+	 * Register a service provider
+	 *
+	 * @param ServiceProvider|string $provider The service provider instance or class name.
+	 */
+	public function register( $provider ) {
+		if ( is_string( $provider ) ) {
+			$provider = new $provider( $this );
+		}
 
-        if ($this->bootstrapped) {
-            $provider->boot();
-        }
+		$provider->register();
 
-        return $provider;
-    }
+		$this->service_providers[] = $provider;
 
-    /**
-     * Bootstrap the application
-     */
-    protected function bootstrap()
-    {
-        if ($this->bootstrapped) {
-            return;
-        }
+		if ( $this->bootstrapped ) {
+			$provider->boot();
+		}
 
-        // Boot all service providers
-        foreach ($this->serviceProviders as $provider) {
-            $provider->boot();
-        }
+		return $provider;
+	}
 
-        $this->bootstrapped = true;
-    }
+	/**
+	 * Bootstrap the application
+	 */
+	protected function bootstrap() {
+		if ( $this->bootstrapped ) {
+			return;
+		}
 
-    /**
-     * Get the service container
-     */
-    public function getContainer()
-    {
-        return $this->container;
-    }
+		// Boot all service providers
+		foreach ( $this->service_providers as $provider ) {
+			$provider->boot();
+		}
 
-    /**
-     * Get a service from the container
-     */
-    public function make($abstract, $parameters = [])
-    {
-        return $this->container->make($abstract, $parameters);
-    }
+		$this->bootstrapped = true;
+	}
 
-    /**
-     * Get the base path
-     */
-    public function basePath($path = '')
-    {
-        return $this->basePath . ($path ? DIRECTORY_SEPARATOR . $path : $path);
-    }
+	/**
+	 * Get the service container
+	 */
+	public function get_container() {
+		return $this->container;
+	}
 
-    /**
-     * Get the config path
-     */
-    public function configPath($path = '')
-    {
-        return $this->basePath('config' . ($path ? DIRECTORY_SEPARATOR . $path : $path));
-    }
+	/**
+	 * Get a service from the container
+	 *
+	 * @param string $abstract_type The abstract type to resolve.
+	 * @param array  $parameters    Optional parameters to pass to the constructor.
+	 */
+	public function make( $abstract_type, $parameters = [] ) {
+		return $this->container->make( $abstract_type, $parameters );
+	}
 
-    /**
-     * Get the resources path
-     */
-    public function resourcesPath($path = '')
-    {
-        return $this->basePath('resources' . ($path ? DIRECTORY_SEPARATOR . $path : $path));
-    }
+	/**
+	 * Get the base path
+	 *
+	 * @param string $path Optional path to append.
+	 */
+	public function base_path( $path = '' ) {
+		return $this->base_path . ( $path ? DIRECTORY_SEPARATOR . $path : $path );
+	}
 
-    /**
-     * Get the app path
-     */
-    public function appPath($path = '')
-    {
-        return $this->basePath('app' . ($path ? DIRECTORY_SEPARATOR . $path : $path));
-    }
+	/**
+	 * Get the config path
+	 *
+	 * @param string $path Optional path to append.
+	 */
+	public function config_path( $path = '' ) {
+		return $this->base_path( 'config' . ( $path ? DIRECTORY_SEPARATOR . $path : $path ) );
+	}
+
+	/**
+	 * Get the resources path
+	 *
+	 * @param string $path Optional path to append.
+	 */
+	public function resources_path( $path = '' ) {
+		return $this->base_path( 'resources' . ( $path ? DIRECTORY_SEPARATOR . $path : $path ) );
+	}
+
+	/**
+	 * Get the app path
+	 *
+	 * @param string $path Optional path to append.
+	 */
+	public function app_path( $path = '' ) {
+		return $this->base_path( 'app' . ( $path ? DIRECTORY_SEPARATOR . $path : $path ) );
+	}
 }
