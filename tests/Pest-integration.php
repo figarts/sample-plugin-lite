@@ -29,30 +29,35 @@ require_once "{$_tests_dir}/includes/functions.php";
  * Manually load the plugin being tested.
  */
 function _manually_load_plugin() {
-	// Define plugin constants.
-	if ( ! defined( 'FIGARTS_SKELETON_VERSION' ) ) {
-		define( 'FIGARTS_SKELETON_VERSION', '1.0.0' );
-	}
-	if ( ! defined( 'FIGARTS_SKELETON_PLUGIN_FILE' ) ) {
-		define( 'FIGARTS_SKELETON_PLUGIN_FILE', dirname( __DIR__ ) . '/figarts-skeleton.php' );
-	}
-	if ( ! defined( 'FIGARTS_SKELETON_PLUGIN_DIR' ) ) {
-		define( 'FIGARTS_SKELETON_PLUGIN_DIR', dirname( __DIR__ ) . '/' );
-	}
-	if ( ! defined( 'FIGARTS_SKELETON_PLUGIN_URL' ) ) {
-		define( 'FIGARTS_SKELETON_PLUGIN_URL', 'http://example.org/wp-content/plugins/sample-plugin/' );
-	}
-	if ( ! defined( 'FIGARTS_SKELETON_PLUGIN_BASENAME' ) ) {
-		define( 'FIGARTS_SKELETON_PLUGIN_BASENAME', 'sample-plugin/figarts-skeleton.php' );
-	}
-
-	require dirname( __DIR__ ) . '/figarts-skeleton.php';
+	// Load plugin file - it will define constants itself
+	// Using require_once to prevent duplicate loading
+	require_once dirname( __DIR__ ) . '/figarts-skeleton.php';
 }
 
 tests_add_filter( 'muplugins_loaded', '_manually_load_plugin' );
 
+// Suppress warnings during WordPress test suite bootstrap
+// (PHPUnit 11 compatibility warnings in WordPress test suite are harmless)
+set_error_handler(
+	function ( $errno, $errstr, $errfile ) {
+		// Allow E_USER_* errors through (our code)
+		if ( $errno & ( E_USER_ERROR | E_USER_WARNING | E_USER_NOTICE ) ) {
+			return false;
+		}
+		// Suppress constant redefinition and PHPUnit compat warnings
+		if ( strpos( $errstr, 'already defined' ) !== false || strpos( $errfile, 'phpunit6/compat.php' ) !== false ) {
+			return true;
+		}
+		return false;
+	},
+	E_ALL
+);
+
 // Start up the WP testing environment.
 require "{$_tests_dir}/includes/bootstrap.php";
+
+// Restore default error handler
+restore_error_handler();
 
 /*
 |--------------------------------------------------------------------------
